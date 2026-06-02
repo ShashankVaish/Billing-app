@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { createBill, updateBill, getBill } from './api';
 import { Plus, Trash2, Save, ShoppingCart, Recycle, ArrowLeftRight } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { useLocale } from './locale';
 
 const UNITS     = ['pcs', 'kg', 'g', 'dozen', 'box', 'set'];
 const OLD_UNITS = ['kg', 'g', 'pcs', 'dozen'];
@@ -10,13 +11,13 @@ const OLD_UNITS = ['kg', 'g', 'pcs', 'dozen'];
 const emptyItem    = () => ({ itemName: '', quantity: 1, unit: 'pcs',  mrp: '',  actualCost: '', total: 0 });
 const emptyOldItem = () => ({ itemName: '', quantity: 1, unit: 'kg',   ratePerUnit: '', totalValue: 0 });
 
-const BILL_TYPES = [
-  { value: 'sale',     label: 'Sale Only',             icon: ShoppingCart,    desc: 'Customer buys new items' },
-  { value: 'purchase', label: 'Old Utensils Only',     icon: Recycle,         desc: 'Customer sells old items to us' },
-  { value: 'exchange', label: 'Sale + Old Exchange',   icon: ArrowLeftRight,  desc: 'Buys new items & returns old utensils' },
-];
-
 export default function BillForm() {
+  const { t } = useLocale();
+  const BILL_TYPES = [
+    { value: 'sale',     label: t('billForm.saleOnly'),     icon: ShoppingCart,   desc: t('billForm.saleDesc') },
+    { value: 'purchase', label: t('billForm.purchaseOnly'), icon: Recycle,        desc: t('billForm.purchaseDesc') },
+    { value: 'exchange', label: t('billForm.exchange'),     icon: ArrowLeftRight, desc: t('billForm.exchangeDesc') },
+  ];
   const nav = useNavigate();
   const { id } = useParams();
   const isEdit = Boolean(id);
@@ -75,9 +76,9 @@ export default function BillForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.customerName.trim()) return toast.error('Customer name is required');
-    if (showItems && form.items.some(it => !it.itemName.trim())) return toast.error('Fill all item names');
-    if (showOld   && form.oldUtensils.some(it => !it.itemName.trim())) return toast.error('Fill all old utensil names');
+    if (!form.customerName.trim()) return toast.error(t('billForm.customerNameRequired'));
+    if (showItems && form.items.some(it => !it.itemName.trim())) return toast.error(t('billForm.fillItemNames'));
+    if (showOld   && form.oldUtensils.some(it => !it.itemName.trim())) return toast.error(t('billForm.fillOldNames'));
     setSaving(true);
     try {
       const payload = {
@@ -90,10 +91,10 @@ export default function BillForm() {
         netPayable,
       };
       isEdit ? await updateBill(id, payload) : await createBill(payload);
-      toast.success(isEdit ? 'Bill updated!' : 'Bill saved!');
+      toast.success(isEdit ? t('billForm.billUpdated') : t('billForm.billSaved'));
       nav('/records');
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Error saving');
+      toast.error(err.response?.data?.error || t('billForm.errorSaving'));
     } finally { setSaving(false); }
   };
 
@@ -102,7 +103,7 @@ export default function BillForm() {
   return (
     <div className="page">
       <div className="page-header">
-        <h1 className="page-title">{isEdit ? 'Edit Bill' : 'New Bill'}</h1>
+        <h1 className="page-title">{isEdit ? t('billForm.editBill') : t('billForm.newBill')}</h1>
       </div>
 
       <form onSubmit={handleSubmit} className="form-grid">
@@ -110,7 +111,7 @@ export default function BillForm() {
         {/* Bill Type Selector */}
         {!isEdit && (
           <div className="card">
-            <div className="section-title" style={{ marginBottom: 14 }}>Bill Type</div>
+            <div className="section-title" style={{ marginBottom: 14 }}>{t('billForm.billType')}</div>
             <div className="type-grid">
               {BILL_TYPES.map(({ value, label, icon: Icon, desc }) => (
                 <button key={value} type="button"
@@ -127,18 +128,18 @@ export default function BillForm() {
 
         {/* Customer Info */}
         <div className="card">
-          <div className="section-title" style={{ marginBottom: 14 }}>Customer Details</div>
+          <div className="section-title" style={{ marginBottom: 14 }}>{t('billForm.customerDetails')}</div>
           <div className="form-row">
             <div className="form-group">
-              <label>Customer Name *</label>
-              <input value={form.customerName} onChange={e => setField('customerName', e.target.value)} placeholder="e.g. Ramesh Traders" required />
+              <label>{t('billForm.customerName')}</label>
+              <input value={form.customerName} onChange={e => setField('customerName', e.target.value)} placeholder={t('billForm.customerName')} required />
             </div>
             <div className="form-group">
-              <label>Phone</label>
+              <label>{t('billForm.phone')}</label>
               <input value={form.customerPhone} onChange={e => setField('customerPhone', e.target.value)} placeholder="9876543210" />
             </div>
             <div className="form-group">
-              <label>Address</label>
+              <label>{t('billForm.address')}</label>
               <input value={form.customerAddress} onChange={e => setField('customerAddress', e.target.value)} placeholder="City / Area" />
             </div>
           </div>
@@ -149,10 +150,10 @@ export default function BillForm() {
           <div className="card">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <div className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <ShoppingCart size={14} /> New Items Sold
+                <ShoppingCart size={14} /> {t('billForm.newItemsSold')}
               </div>
               <button type="button" className="btn-primary btn-sm" onClick={addItem} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <Plus size={13} /> Add Item
+                <Plus size={13} /> {t('billForm.addItem')}
               </button>
             </div>
             <div style={{ overflowX: 'auto' }}>
@@ -169,7 +170,7 @@ export default function BillForm() {
                 <tbody>
                   {form.items.map((it, i) => (
                     <tr key={i}>
-                      <td><input value={it.itemName} onChange={e => setItem(i, 'itemName', e.target.value)} placeholder="e.g. Steel Kadai" /></td>
+                      <td><input value={it.itemName} onChange={e => setItem(i, 'itemName', e.target.value)} placeholder={t('billForm.itemName')} /></td>
                       <td><input type="number" min="0" step="0.01" value={it.quantity} onChange={e => setItem(i, 'quantity', e.target.value)} /></td>
                       <td><select value={it.unit} onChange={e => setItem(i, 'unit', e.target.value)}>{UNITS.map(u => <option key={u}>{u}</option>)}</select></td>
                       <td><input type="number" min="0" step="0.01" value={it.mrp} onChange={e => setItem(i, 'mrp', e.target.value)} placeholder="0.00" /></td>
@@ -189,10 +190,10 @@ export default function BillForm() {
           <div className="card old-card">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <div className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--accent2)' }}>
-                <Recycle size={14} /> Old Utensils Received
+                <Recycle size={14} /> {t('billForm.oldUtensilsReceived')}
               </div>
               <button type="button" className="btn-old btn-sm" onClick={addOld} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <Plus size={13} /> Add Old Item
+                <Plus size={13} /> {t('billForm.addOldItem')}
               </button>
             </div>
             <div style={{ overflowX: 'auto' }}>
@@ -225,56 +226,56 @@ export default function BillForm() {
         {/* Payment + Summary */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
           <div className="card">
-            <div className="section-title" style={{ marginBottom: 14 }}>Payment</div>
+            <div className="section-title" style={{ marginBottom: 14 }}>{t('billForm.payment')}</div>
             <div className="form-grid">
               {showItems && (
                 <div className="form-group">
-                  <label>Discount (₹)</label>
+                  <label>{t('billForm.discount')}</label>
                   <input type="number" min="0" value={form.discount} onChange={e => setField('discount', e.target.value)} />
                 </div>
               )}
               <div className="form-group">
-                <label>Payment Status</label>
+                <label>{t('billForm.paymentStatus')}</label>
                 <select value={form.paymentStatus} onChange={e => setField('paymentStatus', e.target.value)}>
                   <option>Pending</option><option>Partial</option><option>Paid</option>
                 </select>
               </div>
               {(form.paymentStatus === 'Partial' || form.paymentStatus === 'Paid') && (
                 <div className="form-group">
-                  <label>Amount Paid (₹)</label>
+                  <label>{t('billForm.amountPaid')}</label>
                   <input type="number" min="0" value={form.paidAmount} onChange={e => setField('paidAmount', e.target.value)} />
                 </div>
               )}
               <div className="form-group">
-                <label>Notes</label>
-                <textarea rows={2} value={form.notes} onChange={e => setField('notes', e.target.value)} placeholder="Any remarks..." />
+                <label>{t('billForm.notes')}</label>
+                <textarea rows={2} value={form.notes} onChange={e => setField('notes', e.target.value)} placeholder={t('billForm.anyRemarks')} />
               </div>
             </div>
           </div>
 
           <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
             <div>
-              <div className="section-title" style={{ marginBottom: 14 }}>Summary</div>
+              <div className="section-title" style={{ marginBottom: 14 }}>{t('billForm.summary')}</div>
               {showItems && <>
-                <div className="summary-row"><span>Sub Total</span><span>{fmt(subTotal)}</span></div>
-                {Number(form.discount) > 0 && <div className="summary-row"><span>Discount</span><span style={{ color: 'var(--red)' }}>− {fmt(form.discount)}</span></div>}
-                <div className="summary-row"><span>Bill Total</span><span style={{ fontWeight: 600 }}>{fmt(grossTotal)}</span></div>
+                <div className="summary-row"><span>{t('billForm.subTotal')}</span><span>{fmt(subTotal)}</span></div>
+                {Number(form.discount) > 0 && <div className="summary-row"><span>{t('billForm.discount')}</span><span style={{ color: 'var(--red)' }}>− {fmt(form.discount)}</span></div>}
+                <div className="summary-row"><span>{t('billForm.billTotal')}</span><span style={{ fontWeight: 600 }}>{fmt(grossTotal)}</span></div>
               </>}
               {showOld && (
                 <div className="summary-row" style={{ color: 'var(--accent2)' }}>
-                  <span>Old Utensils Value</span>
+                  <span>{t('billForm.oldUtensilsValue')}</span>
                   <span>− {fmt(oldUtensilsTotal)}</span>
                 </div>
               )}
               <div className="summary-row grand">
-                <span>{refundDue > 0 ? 'Refund to Customer' : 'Net Payable'}</span>
+                <span>{refundDue > 0 ? t('billForm.refundToCustomer') : t('billForm.netPayable')}</span>
                 <span style={{ color: refundDue > 0 ? 'var(--green)' : 'var(--accent)' }}>{fmt(refundDue > 0 ? refundDue : netPayable)}</span>
               </div>
-              {form.paidAmount > 0 && <div className="summary-row" style={{ color: 'var(--green)' }}><span>Paid</span><span>{fmt(form.paidAmount)}</span></div>}
+              {form.paidAmount > 0 && <div className="summary-row" style={{ color: 'var(--green)' }}><span>{t('billForm.paid')}</span><span>{fmt(form.paidAmount)}</span></div>}
             </div>
             <button type="submit" className="btn-primary" disabled={saving}
               style={{ marginTop: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, width: '100%' }}>
-              <Save size={16} /> {saving ? 'Saving…' : isEdit ? 'Update Bill' : 'Save Bill'}
+              <Save size={16} /> {saving ? t('billForm.saving') : isEdit ? t('billForm.updateBill') : t('billForm.saveBill')}
             </button>
           </div>
         </div>

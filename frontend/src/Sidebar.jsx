@@ -1,13 +1,15 @@
 import { NavLink } from 'react-router-dom';
 import { LayoutDashboard, FilePlus, FileText, X } from 'lucide-react';
-
-const links = [
-  { to: '/',         icon: LayoutDashboard, label: 'Dashboard' },
-  { to: '/new-bill', icon: FilePlus,        label: 'New Bill'  },
-  { to: '/records',  icon: FileText,        label: 'Records'   },
-];
+import { useLocale, LOCALES } from './locale';
 
 export default function Sidebar({ open, onClose }) {
+  const { t, lang, setLang } = useLocale();
+  const links = [
+    { to: '/',         icon: LayoutDashboard, label: t('sidebar.dashboard') },
+    { to: '/new-bill', icon: FilePlus,        label: t('sidebar.newBill') },
+    { to: '/records',  icon: FileText,        label: t('sidebar.records') },
+  ];
+
   return (
     <>
       {open && <div className="overlay" onClick={onClose} />}
@@ -28,7 +30,12 @@ export default function Sidebar({ open, onClose }) {
             </NavLink>
           ))}
         </nav>
-        <div className="sidebar-footer">Utensils Wholesale v1.0</div>
+        <div className="sidebar-footer">
+          <div>{t('sidebar.footer')}</div>
+          <button type="button" className="lang-toggle" onClick={() => setLang(lang === 'en' ? 'hi' : 'en')}>
+            {lang === 'en' ? LOCALES.hi : LOCALES.en}
+          </button>
+        </div>
       </aside>
       <style>{`
         .sidebar {
@@ -58,7 +65,18 @@ export default function Sidebar({ open, onClose }) {
         }
         .nav-link:hover { color: var(--text); background: var(--surface2); }
         .nav-link.active { color: var(--accent); background: rgba(240,165,0,0.1); font-weight: 700; }
-        .sidebar-footer { padding: 14px 16px; font-size: 10px; color: var(--muted); border-top: 1px solid var(--border); }
+        .sidebar-footer { padding: 14px 16px; font-size: 10px; color: var(--muted); border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+        .lang-toggle {
+          background: transparent;
+          border: 1px solid var(--border);
+          color: var(--text);
+          padding: 6px 10px;
+          border-radius: 8px;
+          cursor: pointer;
+          font-size: 12px;
+          text-align: left;
+        }
+        .lang-toggle:hover { background: var(--surface2); }
         .overlay { display: none; }
 
         @media (max-width: 768px) {

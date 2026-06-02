@@ -2,15 +2,16 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getBill } from './api';
 import { Edit2, Printer, ArrowLeft, ShoppingCart, Recycle } from 'lucide-react';
-
-const TYPE_LABELS = { sale: 'Sale', purchase: 'Old Utensils Purchase', exchange: 'Sale + Exchange' };
-const TYPE_COLORS = { sale: 'var(--blue)', purchase: 'var(--accent2)', exchange: 'var(--accent)' };
+import { useLocale } from './locale';
 
 export default function BillView() {
+  const { t } = useLocale();
+  const TYPE_LABELS = { sale: t('types.sale'), purchase: t('types.purchase'), exchange: t('billForm.exchange') };
+  const TYPE_COLORS = { sale: 'var(--blue)', purchase: 'var(--accent2)', exchange: 'var(--accent)' };
   const { id } = useParams();
   const [bill, setBill] = useState(null);
   useEffect(() => { getBill(id).then(r => setBill(r.data)); }, [id]);
-  if (!bill) return <div className="page"><p style={{ color: 'var(--muted)' }}>Loading…</p></div>;
+  if (!bill) return <div className="page"><p style={{ color: 'var(--muted)' }}>{t('records.loading')}</p></div>;
 
   const fmt = n => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const showItems = bill.billType === 'sale' || bill.billType === 'exchange';
@@ -24,14 +25,14 @@ export default function BillView() {
       <div className="page-header no-print">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Link to="/records"><button className="btn-secondary btn-sm"><ArrowLeft size={14} /></button></Link>
-          <h1 className="page-title">Bill {bill.billNumber}</h1>
+          <h1 className="page-title">{t('dashboard.billNumber')} {bill.billNumber}</h1>
           <span style={{ background: TYPE_COLORS[bill.billType], color: '#fff', fontSize: 11, padding: '2px 10px', borderRadius: 20, fontWeight: 700 }}>
             {TYPE_LABELS[bill.billType]}
           </span>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button className="btn-secondary" onClick={() => window.print()} style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Printer size={15} /> Print</button>
-          <Link to={`/edit/${bill._id}`}><button className="btn-primary" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Edit2 size={15} /> Edit</button></Link>
+          <button className="btn-secondary" onClick={() => window.print()} style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Printer size={15} /> {t('billView.print')}</button>
+          <Link to={`/edit/${bill._id}`}><button className="btn-primary" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Edit2 size={15} /> {t('billView.edit')}</button></Link>
         </div>
       </div>
 
@@ -45,7 +46,7 @@ export default function BillView() {
             </div>
             <div style={{ textAlign: 'right' }}>
               <div style={{ fontFamily: 'Syne', fontSize: 18, fontWeight: 800 }}>
-                {bill.billType === 'purchase' ? 'PURCHASE RECEIPT' : 'INVOICE'}
+                {bill.billType === 'purchase' ? t('billView.purchaseReceipt') : t('billView.invoice')}
               </div>
               <div style={{ color: 'var(--accent)', fontWeight: 700 }}>{bill.billNumber}</div>
               <div style={{ color: 'var(--muted)', fontSize: 12 }}>{new Date(bill.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}</div>
@@ -56,7 +57,7 @@ export default function BillView() {
         {/* Customer */}
         <div style={{ marginBottom: 20, background: 'var(--surface2)', borderRadius: 10, padding: '12px 16px' }}>
           <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', marginBottom: 6 }}>
-            {bill.billType === 'purchase' ? 'Received From' : 'Bill To'}
+            {bill.billType === 'purchase' ? t('billView.receivedFrom') : t('billView.billTo')}
           </div>
           <div style={{ fontFamily: 'Syne', fontSize: 17, fontWeight: 700 }}>{bill.customerName}</div>
           {bill.customerPhone   && <div style={{ color: 'var(--muted)', fontSize: 13 }}>📞 {bill.customerPhone}</div>}
@@ -67,11 +68,11 @@ export default function BillView() {
         {showItems && bill.items?.length > 0 && (
           <div style={{ marginBottom: 24 }}>
             <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1, color: 'var(--blue)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
-              <ShoppingCart size={13} /> NEW ITEMS SOLD
+              <ShoppingCart size={13} /> {t('billView.newItemsSold')}
             </div>
             <div style={{ overflowX: 'auto' }}>
               <table>
-                <thead><tr><th>#</th><th>Item</th><th>Qty</th><th>Unit</th><th>MRP</th><th>Actual Cost</th><th>Total</th></tr></thead>
+                <thead><tr><th>#</th><th>{t('billForm.itemName')}</th><th>{t('billView.qty')}</th><th>{t('billView.unit')}</th><th>{t('billView.mrp')}</th><th>{t('billView.actualCost')}</th><th>{t('billView.total')}</th></tr></thead>
                 <tbody>
                   {bill.items.map((it, i) => (
                     <tr key={i}>
@@ -94,11 +95,11 @@ export default function BillView() {
         {showOld && bill.oldUtensils?.length > 0 && (
           <div style={{ marginBottom: 24 }}>
             <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1, color: 'var(--accent2)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
-              <Recycle size={13} /> OLD UTENSILS RECEIVED
+              <Recycle size={13} /> {t('billView.oldUtensilsReceived')}
             </div>
             <div style={{ overflowX: 'auto' }}>
               <table>
-                <thead><tr><th>#</th><th>Item</th><th>Qty / Wt</th><th>Unit</th><th>Rate / Unit</th><th>Value</th></tr></thead>
+                <thead><tr><th>#</th><th>{t('billForm.itemName')}</th><th>{t('billView.qtyWt')}</th><th>{t('billView.unit')}</th><th>{t('billView.ratePerUnit')}</th><th>{t('billView.value')}</th></tr></thead>
                 <tbody>
                   {bill.oldUtensils.map((it, i) => (
                     <tr key={i}>
@@ -120,29 +121,29 @@ export default function BillView() {
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <div style={{ minWidth: 280 }}>
             {showItems && <>
-              <div className="tot-row"><span>Sub Total</span><span>{fmt(bill.subTotal)}</span></div>
-              {bill.discount > 0 && <div className="tot-row"><span>Discount</span><span style={{ color: 'var(--red)' }}>− {fmt(bill.discount)}</span></div>}
-              <div className="tot-row"><span>Bill Total</span><span style={{ fontWeight: 600 }}>{fmt(bill.grossTotal)}</span></div>
+              <div className="tot-row"><span>{t('billForm.subTotal')}</span><span>{fmt(bill.subTotal)}</span></div>
+              {bill.discount > 0 && <div className="tot-row"><span>{t('billForm.discount')}</span><span style={{ color: 'var(--red)' }}>− {fmt(bill.discount)}</span></div>}
+              <div className="tot-row"><span>{t('billForm.billTotal')}</span><span style={{ fontWeight: 600 }}>{fmt(bill.grossTotal)}</span></div>
             </>}
             {showOld && (
               <div className="tot-row" style={{ color: 'var(--accent2)' }}>
-                <span>Old Utensils Value</span><span>− {fmt(bill.oldUtensilsTotal)}</span>
+                <span>{t('billView.oldUtensilsValue')}</span><span>− {fmt(bill.oldUtensilsTotal)}</span>
               </div>
             )}
             <div className="tot-row grand">
-              <span>{refundDue > 0 ? 'Refund to Customer' : 'Net Payable'}</span>
+              <span>{refundDue > 0 ? t('billView.refundToCustomer') : t('billView.netPayable')}</span>
               <span style={{ color: refundDue > 0 ? 'var(--green)' : 'var(--accent)' }}>
                 {fmt(refundDue > 0 ? refundDue : bill.netPayable)}
               </span>
             </div>
-            {bill.paidAmount > 0 && <div className="tot-row" style={{ color: 'var(--green)' }}><span>Paid</span><span>{fmt(bill.paidAmount)}</span></div>}
+            {bill.paidAmount > 0 && <div className="tot-row" style={{ color: 'var(--green)' }}><span>{t('billView.paid')}</span><span>{fmt(bill.paidAmount)}</span></div>}
             {balance > 0 && !refundDue && <div className="tot-row" style={{ color: 'var(--red)' }}><span>Balance Due</span><span>{fmt(balance)}</span></div>}
           </div>
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 20, paddingTop: 16, borderTop: '1px solid var(--border)', flexWrap: 'wrap', gap: 10 }}>
-          <span className={`badge badge-${bill.paymentStatus.toLowerCase()}`} style={{ fontSize: 13, padding: '4px 14px' }}>{bill.paymentStatus}</span>
-          {bill.notes && <span style={{ color: 'var(--muted)', fontSize: 13, fontStyle: 'italic' }}>Note: {bill.notes}</span>}
+          <span className={`badge badge-${bill.paymentStatus.toLowerCase()}`} style={{ fontSize: 13, padding: '4px 14px' }}>{t(`statusLabels.${bill.paymentStatus}`)}</span>
+          {bill.notes && <span style={{ color: 'var(--muted)', fontSize: 13, fontStyle: 'italic' }}>{t('billView.note')} {bill.notes}</span>}
         </div>
       </div>
 
