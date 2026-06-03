@@ -1,0 +1,42 @@
+{
+  "name": "wholesale-billing-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "main": "electron-main.js",
+  "scripts": {
+    "postinstall": "npm install --prefix backend && npm install --prefix frontend",
+    "start": "npm --prefix frontend run build && electron .",
+    "dev": "concurrently \"npm --prefix backend run start\" \"npm --prefix frontend run dev\" \"wait-on http://localhost:5173 && cross-env ELECTRON_START_URL=http://localhost:5173 electron .\"",
+    "build": "npm --prefix frontend run build",
+    "package": "npm run build && electron-builder",
+    "pack": "npm run build && electron-builder --dir"
+  },
+  "dependencies": {
+    "electron": "^26.2.0"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0",
+    "cross-env": "^7.0.3",
+    "electron-builder": "^24.6.0",
+    "wait-on": "^7.0.1"
+  },
+  "build": {
+    "appId": "com.wholesalebilling.app",
+    "productName": "Wholesale Billing App",
+    "files": [
+      "electron-main.js",
+      "preload.js",
+      "backend/**/*",
+      "frontend/dist/**/*",
+      "package.json",
+      "backend/package.json",
+      "frontend/package.json"
+    ],
+    "directories": {
+      "output": "dist_electron"
+    },
+    "win": {
+      "target": ["nsis"]
+    }
+  }
+}

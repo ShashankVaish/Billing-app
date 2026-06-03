@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { HashRouter, Routes, Route } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { Menu } from 'lucide-react';
 import Sidebar from './Sidebar';
@@ -16,7 +16,7 @@ export default function App() {
 
   return (
     <LocaleContext.Provider value={{ lang, setLang, t }}>
-      <BrowserRouter>
+      <HashRouter>
         <div style={{ display: 'flex', minHeight: '100vh' }}>
           <Sidebar open={sideOpen} onClose={() => setSideOpen(false)} />
 
@@ -54,7 +54,7 @@ export default function App() {
             .main-content { margin-left: 0 !important; }
           }
         `}</style>
-      </BrowserRouter>
+      </HashRouter>
     </LocaleContext.Provider>
   );
 }
