@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+jspm_packages/
+web_modules/
+
+# Environment secrets
+.env*
+
+# Logs & Diagnostics
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# Coverage & Build Output
+coverage/
+dist/
+build/
+*.tsbuildinfo
+
+# Framework Caches (Next.js, Nuxt.js)
+.next/
+.nuxt/
+.cache/
+
+# OS/IDE files
+.DS_Store
+.npm
+.eslintcache
