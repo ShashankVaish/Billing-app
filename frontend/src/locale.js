@@ -9,6 +9,8 @@ const translations = {
     english: 'English',
     hindi: 'हिन्दी',
     sidebar: {
+      openMenu: 'Open menu',
+      closeMenu: 'Close menu',
       dashboard: 'Dashboard',
       newBill: 'New Bill',
       records: 'Records',
@@ -163,6 +165,8 @@ const translations = {
     english: 'English',
     hindi: 'हिन्दी',
     sidebar: {
+      openMenu: 'मेनू खोलें',
+      closeMenu: 'मेनू बंद करें',
       dashboard: 'डैशबोर्ड',
       newBill: 'नया बिल',
       records: 'रिकॉर्ड',
@@ -319,7 +323,7 @@ export function translate(lang, key, vars) {
   const value = getNested(translations[lang], key) || getNested(translations.en, key) || key;
   if (typeof value !== 'string') return key;
   if (!vars) return value;
-  return Object.entries(vars).reduce((text, [name, val]) => text.replace(new RegExp(`\{${name}\}`, 'g'), val), value);
+  return Object.entries(vars).reduce((text, [name, val]) => text.replaceAll(`{${name}}`, () => String(val)), value);
 }
 
 export function useLocale() {

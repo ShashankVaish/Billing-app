@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { createBill, updateBill, getBill } from './api';
-import { Plus, Trash2, Save, ShoppingCart, Recycle, ArrowLeftRight } from 'lucide-react';
+import { Plus, Trash2, Save, ShoppingCart, Recycle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useLocale } from './locale';
 
@@ -14,9 +14,9 @@ const emptyOldItem = () => ({ itemName: '', quantity: 1, unit: 'kg',   ratePerUn
 export default function BillForm() {
   const { t } = useLocale();
   const BILL_TYPES = [
-    { value: 'sale',     label: t('billForm.saleOnly'),     icon: ShoppingCart,   desc: t('billForm.saleDesc') },
-    { value: 'purchase', label: t('billForm.purchaseOnly'), icon: Recycle,        desc: t('billForm.purchaseDesc') },
-    { value: 'exchange', label: t('billForm.exchange'),     icon: ArrowLeftRight, desc: t('billForm.exchangeDesc') },
+    { value: 'sale', label: t('billForm.saleOnly') },
+    { value: 'purchase', label: t('billForm.purchaseOnly') },
+    { value: 'exchange', label: t('billForm.exchange') },
   ];
   const nav = useNavigate();
   const { id } = useParams();
@@ -32,7 +32,7 @@ export default function BillForm() {
   });
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => { if (isEdit) getBill(id).then(r => setForm(r.data)); }, [id]);
+  useEffect(() => { if (isEdit) getBill(id).then(r => setForm(r.data)); }, [id, isEdit]);
 
   const setField = (k, v) => setForm(f => ({ ...f, [k]: v }));
 
@@ -110,20 +110,19 @@ export default function BillForm() {
 
         {/* Bill Type Selector */}
         {!isEdit && (
-          <div className="card">
-            <div className="section-title" style={{ marginBottom: 14 }}>{t('billForm.billType')}</div>
-            <div className="type-grid">
-              {BILL_TYPES.map(({ value, label, icon: Icon, desc }) => (
-                <button key={value} type="button"
-                  className={`type-card ${form.billType === value ? 'active' : ''}`}
-                  onClick={() => setField('billType', value)}>
-                  <Icon size={22} />
-                  <div className="type-label">{label}</div>
-                  <div className="type-desc">{desc}</div>
-                </button>
+          <fieldset className="card">
+            <legend className="section-title">{t('billForm.billType')}</legend>
+            <div className="bill-type-options">
+              {BILL_TYPES.map(({ value, label }) => (
+                <label key={value} className="bill-type-option">
+                  <input type="radio" name="billType" value={value}
+                    checked={form.billType === value}
+                    onChange={() => setField('billType', value)} />
+                  {label}
+                </label>
               ))}
             </div>
-          </div>
+          </fieldset>
         )}
 
         {/* Customer Info */}
@@ -159,12 +158,12 @@ export default function BillForm() {
             <div style={{ overflowX: 'auto' }}>
               <table>
                 <thead><tr>
-                  <th style={{ minWidth: 160 }}>Item Name</th>
-                  <th style={{ minWidth: 80 }}>Qty</th>
-                  <th style={{ minWidth: 80 }}>Unit</th>
-                  <th style={{ minWidth: 100 }}>MRP (₹)</th>
-                  <th style={{ minWidth: 110 }}>Actual Cost (₹)</th>
-                  <th style={{ minWidth: 90 }}>Total (₹)</th>
+                  <th style={{ minWidth: 160 }}>{t('billForm.itemName')}</th>
+                  <th className="amount" style={{ minWidth: 80 }}>{t('billForm.qty')}</th>
+                  <th style={{ minWidth: 80 }}>{t('billForm.unit')}</th>
+                  <th className="amount" style={{ minWidth: 100 }}>{t('billForm.mrp')}</th>
+                  <th className="amount" style={{ minWidth: 110 }}>{t('billForm.actualCost')}</th>
+                  <th className="amount" style={{ minWidth: 90 }}>{t('billForm.total')}</th>
                   <th></th>
                 </tr></thead>
                 <tbody>
@@ -175,7 +174,7 @@ export default function BillForm() {
                       <td><select value={it.unit} onChange={e => setItem(i, 'unit', e.target.value)}>{UNITS.map(u => <option key={u}>{u}</option>)}</select></td>
                       <td><input type="number" min="0" step="0.01" value={it.mrp} onChange={e => setItem(i, 'mrp', e.target.value)} placeholder="0.00" /></td>
                       <td><input type="number" min="0" step="0.01" value={it.actualCost} onChange={e => setItem(i, 'actualCost', e.target.value)} placeholder="0.00" /></td>
-                      <td style={{ fontWeight: 600, color: 'var(--accent)' }}>{fmt(it.total)}</td>
+                      <td className="amount" style={{ fontWeight: 600 }}>{fmt(it.total)}</td>
                       <td>{form.items.length > 1 && <button type="button" className="btn-danger btn-sm" onClick={() => removeItem(i)}><Trash2 size={13} /></button>}</td>
                     </tr>
                   ))}
@@ -199,11 +198,11 @@ export default function BillForm() {
             <div style={{ overflowX: 'auto' }}>
               <table>
                 <thead><tr>
-                  <th style={{ minWidth: 160 }}>Item Name</th>
-                  <th style={{ minWidth: 80 }}>Qty / Wt</th>
-                  <th style={{ minWidth: 80 }}>Unit</th>
-                  <th style={{ minWidth: 120 }}>Rate per Unit (₹)</th>
-                  <th style={{ minWidth: 100 }}>Value (₹)</th>
+                  <th style={{ minWidth: 160 }}>{t('billForm.itemName')}</th>
+                  <th className="amount" style={{ minWidth: 80 }}>{t('billForm.qtyWt')}</th>
+                  <th style={{ minWidth: 80 }}>{t('billForm.unit')}</th>
+                  <th className="amount" style={{ minWidth: 120 }}>{t('billForm.ratePerUnit')}</th>
+                  <th className="amount" style={{ minWidth: 100 }}>{t('billForm.value')}</th>
                   <th></th>
                 </tr></thead>
                 <tbody>
@@ -213,7 +212,7 @@ export default function BillForm() {
                       <td><input type="number" min="0" step="0.01" value={it.quantity} onChange={e => setOld(i, 'quantity', e.target.value)} /></td>
                       <td><select value={it.unit} onChange={e => setOld(i, 'unit', e.target.value)}>{OLD_UNITS.map(u => <option key={u}>{u}</option>)}</select></td>
                       <td><input type="number" min="0" step="0.01" value={it.ratePerUnit} onChange={e => setOld(i, 'ratePerUnit', e.target.value)} placeholder="0.00" /></td>
-                      <td style={{ fontWeight: 600, color: 'var(--accent2)' }}>{fmt(it.totalValue)}</td>
+                      <td className="amount" style={{ fontWeight: 600 }}>{fmt(it.totalValue)}</td>
                       <td>{form.oldUtensils.length > 1 && <button type="button" className="btn-danger btn-sm" onClick={() => removeOld(i)}><Trash2 size={13} /></button>}</td>
                     </tr>
                   ))}
@@ -224,20 +223,14 @@ export default function BillForm() {
         )}
 
         {/* Payment + Summary */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+        <div className="payment-summary">
           <div className="card">
             <div className="section-title" style={{ marginBottom: 14 }}>{t('billForm.payment')}</div>
             <div className="form-grid">
-              {showItems && (
-                <div className="form-group">
-                  <label>{t('billForm.discount')}</label>
-                  <input type="number" min="0" value={form.discount} onChange={e => setField('discount', e.target.value)} />
-                </div>
-              )}
               <div className="form-group">
                 <label>{t('billForm.paymentStatus')}</label>
                 <select value={form.paymentStatus} onChange={e => setField('paymentStatus', e.target.value)}>
-                  <option>Pending</option><option>Partial</option><option>Paid</option>
+                  {['Pending', 'Partial', 'Paid'].map(status => <option key={status} value={status}>{t(`statusLabels.${status}`)}</option>)}
                 </select>
               </div>
               {(form.paymentStatus === 'Partial' || form.paymentStatus === 'Paid') && (
@@ -280,38 +273,6 @@ export default function BillForm() {
           </div>
         </div>
       </form>
-
-      <style>{`
-        .section-title { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
-        .summary-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
-        .summary-row.grand { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; border: none; padding-top: 10px; }
-
-        .type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-        .type-card {
-          background: var(--surface2); border: 2px solid var(--border);
-          border-radius: 12px; padding: 16px 10px; text-align: center;
-          display: flex; flex-direction: column; align-items: center; gap: 6px;
-          color: var(--muted); transition: all 0.2s;
-        }
-        .type-card:hover { border-color: var(--accent); color: var(--text); }
-        .type-card.active { border-color: var(--accent); background: rgba(240,165,0,0.08); color: var(--accent); }
-        .type-label { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; }
-        .type-desc  { font-size: 11px; color: var(--muted); }
-        .type-card.active .type-desc { color: var(--muted); }
-
-        .old-card { border-color: rgba(224,92,26,0.4); background: rgba(224,92,26,0.04); }
-        .btn-old {
-          background: rgba(224,92,26,0.15); color: var(--accent2);
-          border: 1px solid var(--accent2); border-radius: var(--radius);
-          padding: 5px 12px; font-size: 12px;
-        }
-        .btn-old:hover { background: var(--accent2); color: #fff; }
-
-        @media (max-width: 640px) {
-          .type-grid { grid-template-columns: 1fr; }
-          div[style*="grid-template-columns: 1fr 1fr"] { grid-template-columns: 1fr !important; }
-        }
-      `}</style>
     </div>
   );
 }

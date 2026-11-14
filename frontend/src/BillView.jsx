@@ -7,7 +7,6 @@ import { useLocale } from './locale';
 export default function BillView() {
   const { t } = useLocale();
   const TYPE_LABELS = { sale: t('types.sale'), purchase: t('types.purchase'), exchange: t('billForm.exchange') };
-  const TYPE_COLORS = { sale: 'var(--blue)', purchase: 'var(--accent2)', exchange: 'var(--accent)' };
   const { id } = useParams();
   const [bill, setBill] = useState(null);
   useEffect(() => { getBill(id).then(r => setBill(r.data)); }, [id]);
@@ -26,7 +25,7 @@ export default function BillView() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Link to="/records"><button className="btn-secondary btn-sm"><ArrowLeft size={14} /></button></Link>
           <h1 className="page-title">{t('dashboard.billNumber')} {bill.billNumber}</h1>
-          <span style={{ background: TYPE_COLORS[bill.billType], color: '#fff', fontSize: 11, padding: '2px 10px', borderRadius: 20, fontWeight: 700 }}>
+          <span className="type-label">
             {TYPE_LABELS[bill.billType]}
           </span>
         </div>
@@ -41,11 +40,11 @@ export default function BillView() {
         <div style={{ borderBottom: '2px solid var(--accent)', paddingBottom: 16, marginBottom: 20 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
             <div>
-              {/* <div style={{ fontFamily: 'Syne', fontSize: 22, fontWeight: 800, color: 'var(--accent)' }}>⚙ WholeSale Billing</div> */}
+              {/* <div style={{ fontSize: 22, fontWeight: 600, color: 'var(--accent)' }}>⚙ WholeSale Billing</div> */}
               {/* <div style={{ color: 'var(--muted)', fontSize: 12 }}>Utensils Wholesale</div> */}
             </div>
             <div style={{ textAlign: 'right' }}>
-              <div style={{ fontFamily: 'Syne', fontSize: 18, fontWeight: 800 }}>
+              <div style={{ fontSize: 18, fontWeight: 600 }}>
                 {bill.billType === 'purchase' ? t('billView.purchaseReceipt') : t('billView.invoice')}
               </div>
               <div style={{ color: 'var(--accent)', fontWeight: 700 }}>{bill.billNumber}</div>
@@ -55,13 +54,13 @@ export default function BillView() {
         </div>
 
         {/* Customer */}
-        <div style={{ marginBottom: 20, background: 'var(--surface2)', borderRadius: 10, padding: '12px 16px' }}>
+        <div style={{ marginBottom: 20, background: 'var(--surface2)', borderRadius: 3, padding: '12px 16px' }}>
           <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', marginBottom: 6 }}>
             {bill.billType === 'purchase' ? t('billView.receivedFrom') : t('billView.billTo')}
           </div>
-          <div style={{ fontFamily: 'Syne', fontSize: 17, fontWeight: 700 }}>{bill.customerName}</div>
-          {bill.customerPhone   && <div style={{ color: 'var(--muted)', fontSize: 13 }}>📞 {bill.customerPhone}</div>}
-          {bill.customerAddress && <div style={{ color: 'var(--muted)', fontSize: 13 }}>📍 {bill.customerAddress}</div>}
+          <div style={{ fontSize: 17, fontWeight: 700 }}>{bill.customerName}</div>
+          {bill.customerPhone   && <div style={{ color: 'var(--muted)', fontSize: 13 }}>{bill.customerPhone}</div>}
+          {bill.customerAddress && <div style={{ color: 'var(--muted)', fontSize: 13 }}>{bill.customerAddress}</div>}
         </div>
 
         {/* New Items */}
@@ -72,17 +71,17 @@ export default function BillView() {
             </div>
             <div style={{ overflowX: 'auto' }}>
               <table>
-                <thead><tr><th>#</th><th>{t('billForm.itemName')}</th><th>{t('billView.qty')}</th><th>{t('billView.unit')}</th><th>{t('billView.mrp')}</th><th>{t('billView.actualCost')}</th><th>{t('billView.total')}</th></tr></thead>
+                <thead><tr><th>#</th><th>{t('billForm.itemName')}</th><th className="amount">{t('billView.qty')}</th><th>{t('billView.unit')}</th><th className="amount">{t('billView.mrp')}</th><th className="amount">{t('billView.actualCost')}</th><th className="amount">{t('billView.total')}</th></tr></thead>
                 <tbody>
                   {bill.items.map((it, i) => (
                     <tr key={i}>
                       <td style={{ color: 'var(--muted)' }}>{i + 1}</td>
                       <td style={{ fontWeight: 600 }}>{it.itemName}</td>
-                      <td>{it.quantity}</td>
+                      <td className="amount">{it.quantity}</td>
                       <td style={{ color: 'var(--muted)' }}>{it.unit}</td>
-                      <td style={{ color: 'var(--muted)', textDecoration: 'line-through' }}>{fmt(it.mrp)}</td>
-                      <td>{fmt(it.actualCost)}</td>
-                      <td style={{ fontWeight: 700, color: 'var(--accent)' }}>{fmt(it.total)}</td>
+                      <td className="amount" style={{ color: 'var(--muted)', textDecoration: 'line-through' }}>{fmt(it.mrp)}</td>
+                      <td className="amount">{fmt(it.actualCost)}</td>
+                      <td className="amount" style={{ fontWeight: 700, color: 'var(--accent)' }}>{fmt(it.total)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -99,16 +98,16 @@ export default function BillView() {
             </div>
             <div style={{ overflowX: 'auto' }}>
               <table>
-                <thead><tr><th>#</th><th>{t('billForm.itemName')}</th><th>{t('billView.qtyWt')}</th><th>{t('billView.unit')}</th><th>{t('billView.ratePerUnit')}</th><th>{t('billView.value')}</th></tr></thead>
+                <thead><tr><th>#</th><th>{t('billForm.itemName')}</th><th className="amount">{t('billView.qtyWt')}</th><th>{t('billView.unit')}</th><th className="amount">{t('billView.ratePerUnit')}</th><th className="amount">{t('billView.value')}</th></tr></thead>
                 <tbody>
                   {bill.oldUtensils.map((it, i) => (
                     <tr key={i}>
                       <td style={{ color: 'var(--muted)' }}>{i + 1}</td>
                       <td style={{ fontWeight: 600 }}>{it.itemName}</td>
-                      <td>{it.quantity}</td>
+                      <td className="amount">{it.quantity}</td>
                       <td style={{ color: 'var(--muted)' }}>{it.unit}</td>
-                      <td>{fmt(it.ratePerUnit)}</td>
-                      <td style={{ fontWeight: 700, color: 'var(--accent2)' }}>{fmt(it.totalValue)}</td>
+                      <td className="amount">{fmt(it.ratePerUnit)}</td>
+                      <td className="amount" style={{ fontWeight: 700, color: 'var(--accent2)' }}>{fmt(it.totalValue)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -137,7 +136,7 @@ export default function BillView() {
               </span>
             </div>
             {bill.paidAmount > 0 && <div className="tot-row" style={{ color: 'var(--green)' }}><span>{t('billView.paid')}</span><span>{fmt(bill.paidAmount)}</span></div>}
-            {balance > 0 && !refundDue && <div className="tot-row" style={{ color: 'var(--red)' }}><span>Balance Due</span><span>{fmt(balance)}</span></div>}
+            {balance > 0 && !refundDue && <div className="tot-row" style={{ color: 'var(--red)' }}><span>{t('billView.balanceDue')}</span><span>{fmt(balance)}</span></div>}
           </div>
         </div>
 
@@ -148,8 +147,6 @@ export default function BillView() {
       </div>
 
       <style>{`
-        .tot-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); }
-        .tot-row.grand { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 800; border: none; padding-top: 8px; }
         @media print {
           .no-print { display: none !important; }
           body { background: white; color: #111; margin: 0; }

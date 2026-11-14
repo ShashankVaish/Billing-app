@@ -2,19 +2,25 @@
   "name": "wholesale-billing-desktop",
   "version": "1.0.0",
   "private": true,
+  "description": "Wholesale utensils billing and records for Windows",
+  "author": "Wholesale Billing",
   "main": "electron-main.js",
   "scripts": {
     "postinstall": "npm install --prefix backend && npm install --prefix frontend",
     "start": "npm --prefix frontend run build && electron .",
-    "dev": "concurrently \"npm --prefix backend run start\" \"npm --prefix frontend run dev\" \"wait-on http://localhost:5173 && cross-env ELECTRON_START_URL=http://localhost:5173 electron .\"",
+    "dev": "concurrently \"npm --prefix frontend run dev\" \"wait-on http://localhost:5173 && cross-env ELECTRON_START_URL=http://localhost:5173 electron .\"",
     "build": "npm --prefix frontend run build",
-    "package": "npm run build && electron-builder",
-    "pack": "npm run build && electron-builder --dir"
+    "package": "npm run build && electron-builder --win nsis --x64",
+    "pack": "npm run build && electron-builder --win --x64 --dir"
   },
   "dependencies": {
-    "electron": "^26.2.0"
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "mongoose": "^9.6.3"
   },
   "devDependencies": {
+    "electron": "45.3.2",
     "concurrently": "^8.2.0",
     "cross-env": "^7.0.3",
     "electron-builder": "^24.6.0",
@@ -26,17 +32,25 @@
     "files": [
       "electron-main.js",
       "preload.js",
-      "backend/**/*",
+      "backend/server.js",
       "frontend/dist/**/*",
-      "package.json",
-      "backend/package.json",
-      "frontend/package.json"
+      "package.json"
     ],
     "directories": {
       "output": "dist_electron"
     },
     "win": {
-      "target": ["nsis"]
+      "target": ["nsis"],
+      "artifactName": "Wholesale-Billing-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Wholesale Billing",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
     }
   }
 }

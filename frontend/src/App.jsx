@@ -20,10 +20,10 @@ export default function App() {
         <div style={{ display: 'flex', minHeight: '100vh' }}>
           <Sidebar open={sideOpen} onClose={() => setSideOpen(false)} />
 
-          <div style={{ flex: 1, marginLeft: 220, minHeight: '100vh' }} className="main-content">
+          <div className="main-content">
             <div className="topbar">
-              <button className="menu-btn" onClick={() => setSideOpen(true)}><Menu size={20} /></button>
-              <span style={{ fontFamily: 'Syne', fontWeight: 800, fontSize: 16 }}>⚙ {t('appTitle')}</span>
+              <button className="menu-btn" aria-label={t('sidebar.openMenu')} onClick={() => setSideOpen(true)}><Menu size={20} /></button>
+              <span className="app-title">{t('appTitle')}</span>
               <button className="btn-secondary btn-sm" style={{ marginLeft: 'auto' }} onClick={() => setLang(lang === 'en' ? 'hi' : 'en')}>
                 {lang === 'en' ? LOCALES.hi : LOCALES.en}
               </button>
@@ -40,20 +40,10 @@ export default function App() {
         </div>
 
         <Toaster position="top-right" toastOptions={{
-          style: { background: '#1e2333', color: '#e8eaf0', border: '1px solid #2a3045' },
-          success: { iconTheme: { primary: '#22c55e', secondary: '#0d0f14' } },
-          error:   { iconTheme: { primary: '#ef4444', secondary: '#0d0f14' } },
+          style: { background: '#fff', color: '#222b33', border: '1px solid #cdd1d6', borderRadius: '3px', boxShadow: 'none' },
+          success: { iconTheme: { primary: '#27613a', secondary: '#fff' } },
+          error:   { iconTheme: { primary: '#a33333', secondary: '#fff' } },
         }} />
-
-        <style>{`
-          .topbar { display: none; align-items: center; gap: 12px; padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
-          .menu-btn { background: transparent; color: var(--text); padding: 4px; }
-          .btn-secondary.btn-sm { font-size: 12px; padding: 8px 10px; }
-          @media (max-width: 768px) {
-            .topbar { display: flex; }
-            .main-content { margin-left: 0 !important; }
-          }
-        `}</style>
       </HashRouter>
     </LocaleContext.Provider>
   );

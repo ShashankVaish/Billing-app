@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const api = axios.create({ baseURL: 'http://localhost:5000/api' });
+const api = axios.create({ baseURL: window.electron?.apiUrl || 'http://127.0.0.1:5000/api' });
 
 export const getBills = (params) => api.get('/bills', { params });
 export const getBill  = (id)     => api.get(`/bills/${id}`);
